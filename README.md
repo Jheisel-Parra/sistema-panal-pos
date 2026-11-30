@@ -1,30 +1,88 @@
 # Sistema PANAL — ERP Ligero & POS Multimoneda
 
-Sistema de gestión comercial y punto de venta diseñado para emprendimientos y comercios en Venezuela, con soporte para múltiples tasas cambiarias (**USD BCV**, **EUR BCV** y **USDT Paralelo**), pagos mixtos, apartados, créditos y control real de rentabilidad en USDT.
+Sistema de gestión comercial y punto de venta diseñado para emprendimientos y pequeños comercios (1 a 3 socios) en Venezuela. Resuelve el desfase cambiario mediante un **motor financiero bimonetario** que diferencia entre el ingreso nominal facturado, el fondo intocable de reposición en USDT y la ganancia neta libre.
 
-## Características principales
+---
 
-- **POS / Punto de Venta:** Cobro rápido con pagos mixtos multimoneda, modalidad Contado / Apartado / Crédito, descuentos y emisión de comprobantes en formato **Ticket 80mm** o **Carta / A4**.
-- **Motor Financiero Bimonetario:** Diferencia entre el fondo intocable de reposición en USDT y la ganancia neta libre, con reparto configurable de utilidades entre 1, 2 o 3 socios.
-- **Tasas y Divisas:** Sincronización automática con API BCV/USDT, ajuste manual, selector de moneda base de precios (`USD BCV`, `EUR BCV`, `USDT`) y gráfica histórica.
-- **Inventario y Proveedores:** Productos polimórficos por rubro, marcas, proveedores clasificados (`Mercancía`, `Insumos / Gastos`, `Ambos`), descuentos promocionales, bajas/mermas y stock crítico.
-- **Cuentas por Cobrar y Clientes:** Control de abonos, vencimientos, historial de anulaciones e inhabilitación segura (Soft Delete).
-- **Centro de Reportes Institucionales:** 12 reportes con filtros por período/rango, vista previa paginada, exportación a **Excel (`.csv`)** y generación de **PDF paginado (`Página 1 de N`)** con membrete y logo de la empresa.
-- **Respaldo en 1 Clic y Auditoría:** Exportación y restauración completa de datos en `.json` y bitácora de auditoría en tiempo real.
+## Stack Tecnológico y Arquitectura
 
-## Tecnologías
+### Frontend
+- **React 18** + **TypeScript** (`strict: true`)
+- **Vite** (empaquetador y servidor de desarrollo)
+- **Tailwind CSS** (diseño responsivo *mobile-first*)
+- **Lucide React** (iconografía)
 
-- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, Lucide React
+### Persistencia, Datos e Integraciones (Backend-less / Local-First)
+- **Estado y Lógica de Negocio:** React Context API (`src/context/PanalContext.tsx`) con validaciones centralizadas por dominio (`src/validations/`).
+- **Persistencia Local:** `localStorage` con módulo integrado de **Respaldo y Restauración completa en `.json`** en 1 clic.
+- **API Externa en Tiempo Real:** Consumo de [`ve.dolarapi.com`](https://ve.dolarapi.com/) para sincronización de **USD BCV**, **EUR BCV**, **USDT Paralelo** e históricos cambiarios.
+- **Escalabilidad a Backend:** Los modelos e interfaces de `src/types/panal.ts` están estructurados para conectarse de forma directa a una API REST con **Node.js + Prisma + PostgreSQL** si se requiere operación multi-dispositivo en la nube.
 
-## Instalación y uso local
+---
+
+## Módulos del Sistema
+
+- **Vender (POS):** Carrito rápido, pagos mixtos multimoneda, modalidades *Contado / Apartado / Crédito*, descuentos y comprobantes imprimibles en **Ticket 80mm** o **Carta / A4**.
+- **Resumen (Dashboard):** KPIs en moneda base y USDT real, desglose de cobros por método de pago, reparto de utilidades entre 1, 2 o 3 socios, anulación de ventas (con regla de 24h para Contado) y gestión de cambios/devoluciones con reversión automática de stock.
+- **Inventario:** Productos polimórficos por rubro, marcas, proveedores asociados con buscador, descuentos promocionales con vista previa de margen real y control de stock mínimo.
+- **Por Cobrar y Clientes:** Seguimiento de apartados y créditos, registro de abonos multimoneda, historial de anulaciones e inhabilitación segura (*Soft Delete*).
+- **Almacén y Gastos:** Registro de compras de mercancía, insumos/empaques, mermas/bajas y gastos operativos.
+- **Centro de Reportes Institucionales:** 12 reportes agrupados en 4 categorías (*Finanzas y Ventas*, *Inventario y Compras*, *Clientes y Productos*, *Control y Auditoría*), con conversión a **Bolívares a la tasa exacta del día de cada transacción**, exportación a **Excel (`.csv`)** y **PDF paginado (`Página 1 de N`)** con logo y membrete oficial.
+- **Tasas y Divisas:** Monitor en tiempo real, gráfica histórica interactiva y consulta por fecha.
+- **Mi Empresa y Ajustes:** Datos fiscales, logo, selector de moneda base de precios (`USD BCV`, `EUR BCV`, `USDT`), configuración de rubros, marcas, proveedores clasificados (`Mercancía`, `Insumos / Gastos`, `Ambos`) y respaldo `.json`.
+- **Auditoría:** Bitácora en tiempo real con filtros e historial de tasas.
+
+---
+
+## Estructura del Proyecto
+
+```text
+src/
+├── components/
+│   ├── factura/        # Modal de impresión Ticket 80mm / Carta A4
+│   └── layout/         # AppShell (sidebar/navegación) y TopTasaBar
+├── context/            # Estado global y motor operativo (PanalContext.tsx)
+├── data/               # Datos semilla iniciales (seedData.ts)
+├── pages/              # 11 vistas principales del sistema
+├── types/              # Contratos e interfaces TypeScript (panal.ts)
+├── utils/              # Cálculos financieros y exportación CSV / PDF paginado
+└── validations/        # Reglas de validación desacopladas por módulo
+```
+
+---
+
+## Instalación y Uso Local
+
+1. Clona el repositorio e instala las dependencias:
 
 ```bash
+git clone https://github.com/Jheisel-Parra/sistema-panal-pos.git
+cd sistema-panal-pos
 npm install
+```
+
+2. *(Opcional)* Copia `.env.example` a `.env` si deseas personalizar la URL de la API de tasas:
+
+```bash
+cp .env.example .env
+```
+
+3. Inicia el servidor de desarrollo:
+
+```bash
 npm run dev
 ```
 
-Para compilar a producción:
+4. Compila para producción (incluye verificación estricta de tipos con `tsc`):
 
 ```bash
 npm run build
 ```
+
+---
+
+## Licencia
+
+Distribuido bajo la licencia **MIT**. Consulta el archivo [LICENSE](LICENSE) para más información.
+
+**Autor:** Jheisel Parra
